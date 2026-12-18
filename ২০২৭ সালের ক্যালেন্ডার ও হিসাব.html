@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>২০২৭ সালের ক্যালেন্ডার ও হিসাব</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: #ffffff;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-card {
+                border: 1px solid #e2e8f0 !important;
+                box-shadow: none !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+        .calendar-day {
+            transition: all 0.2s ease;
+        }
+        .calendar-day:hover:not(.empty-day) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-calendar-days text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 leading-tight">ক্যালেন্ডার ও হিসাব ২০২৭</h1>
+                    <p class="text-xs text-slate-500 font-medium">দৈনিক আয়, ব্যয় ও নোট ট্র্যাকার</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openReportModal('monthly')" class="px-3 py-2 text-sm font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <span class="hidden sm:inline">মাসিক রিপোর্ট</span>
+                </button>
+                <button onclick="openReportModal('yearly')" class="px-3 py-2 text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 rounded-lg shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i>
+                    <span class="hidden sm:inline">বার্ষিক রিপোর্ট</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
+
+        <!-- Summary Dashboard -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Monthly Summary -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-emerald-600"></i>
+                        <span id="summary-month-title">জানুয়ারি ২০২৭</span> এর হিসাব
+                    </h2>
+                    <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">মাসিক</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-100">
+                        <p class="text-xs text-emerald-700 font-medium mb-1">মোট আয়</p>
+                        <p class="text-base sm:text-lg font-bold text-emerald-800" id="monthly-income">৳ ০</p>
+                    </div>
+                    <div class="bg-rose-50/70 rounded-xl p-3 border border-rose-100">
+                        <p class="text-xs text-rose-700 font-medium mb-1">মোট ব্যয়</p>
+                        <p class="text-base sm:text-lg font-bold text-rose-800" id="monthly-expense">৳ ০</p>
+                    </div>
+                    <div class="bg-blue-50/70 rounded-xl p-3 border border-blue-100">
+                        <p class="text-xs text-blue-700 font-medium mb-1">নিট ব্যালেন্স</p>
+                        <p class="text-base sm:text-lg font-bold text-blue-800" id="monthly-balance">৳ ০</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yearly Summary -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-indigo-600"></i>
+                        সারা বছর ২০২৭ এর হিসাব
+                    </h2>
+                    <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600">বার্ষিক</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-100">
+                        <p class="text-xs text-emerald-700 font-medium mb-1">মোট আয়</p>
+                        <p class="text-base sm:text-lg font-bold text-emerald-800" id="yearly-income">৳ ০</p>
+                    </div>
+                    <div class="bg-rose-50/70 rounded-xl p-3 border border-rose-100">
+                        <p class="text-xs text-rose-700 font-medium mb-1">মোট ব্যয়</p>
+                        <p class="text-base sm:text-lg font-bold text-rose-800" id="yearly-expense">৳ ০</p>
+                    </div>
+                    <div class="bg-indigo-50/70 rounded-xl p-3 border border-indigo-100">
+                        <p class="text-xs text-indigo-700 font-medium mb-1">নিট ব্যালেন্স</p>
+                        <p class="text-base sm:text-lg font-bold text-indigo-800" id="yearly-balance">৳ ০</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Month Navigation & Calendar Grid -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Calendar Header -->
+            <div class="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-start">
+                    <button onclick="changeMonth(-1)" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition" title="পূর্ববর্তী মাস">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <h2 id="current-month-display" class="text-2xl font-bold text-slate-800 min-w-[160px] text-center">জানুয়ারি ২০২৭</h2>
+                    <button onclick="changeMonth(1)" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition" title="পরবর্তী মাস">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- Month Quick Selector & Legend -->
+                <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-600">
+                    <select id="month-selector" onchange="jumpToMonth(this.value)" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <!-- Options populated by JS -->
+                    </select>
+                    <div class="flex items-center gap-3 pl-2">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>আয়</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>ব্যয়</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>নোট</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekdays Header -->
+            <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center py-3 text-sm font-bold">
+                <div class="text-slate-600">রবি</div>
+                <div class="text-slate-600">সোম</div>
+                <div class="text-slate-600">মঙ্গল</div>
+                <div class="text-slate-600">বুধ</div>
+                <div class="text-slate-600">বৃহঃ</div>
+                <div class="text-rose-600">শুক্র</div>
+                <div class="text-rose-600">শনি</div>
+            </div>
+
+            <!-- Calendar Days Grid -->
+            <div id="calendar-grid" class="grid grid-cols-7 gap-px bg-slate-200 p-px">
+                <!-- Days populated by JS -->
+            </div>
+
+            <!-- Monthly Holidays List -->
+            <div id="month-holidays-section" class="p-4 sm:p-5 bg-slate-50/70 border-t border-slate-200 hidden">
+                <h3 class="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-star text-amber-500"></i> এই মাসের বিশেষ দিন ও সরকারি ছুটি:
+                </h3>
+                <ul id="month-holidays-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+                    <!-- Holidays populated by JS -->
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print mt-auto">
+        <p>© ২০২৭ বাংলা ক্যালেন্ডার ও হিসাব ট্র্যাকার • সকল তথ্য আপনার ব্রাউজারে নিরাপদে সংরক্ষিত থাকে।</p>
+    </footer>
+
+    <!-- Daily Details Modal -->
+    <div id="day-modal" class="fixed inset-0 z-50 hidden no-print" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="closeDayModal()"></div>
+        <div class="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <!-- Modal Header -->
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900" id="modal-date-title">১ জানুয়ারি ২০২৭</h3>
+                        <p class="text-xs font-medium text-rose-600 hidden" id="modal-holiday-badge"></p>
+                    </div>
+                    <button onclick="closeDayModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                    <!-- Daily Totals -->
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+                            <span class="block text-xs text-emerald-700">দিনের আয়</span>
+                            <span class="text-base font-bold text-emerald-800" id="day-total-income">৳ ০</span>
+                        </div>
+                        <div class="bg-rose-50 rounded-xl p-2.5 border border-rose-100">
+                            <span class="block text-xs text-rose-700">দিনের ব্যয়</span>
+                            <span class="text-base font-bold text-rose-800" id="day-total-expense">৳ ০</span>
+                        </div>
+                        <div class="bg-blue-50 rounded-xl p-2.5 border border-blue-100">
+                            <span class="block text-xs text-blue-700">নিট ব্যালেন্স</span>
+                            <span class="text-base font-bold text-blue-800" id="day-net-balance">৳ ০</span>
+                        </div>
+                    </div>
+
+                    <!-- Add Entry Form -->
+                    <form id="entry-form" onsubmit="handleEntrySubmit(event)" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+                        <input type="hidden" id="edit-entry-id" value="">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-slate-800" id="form-heading">নতুন এন্ট্রি যোগ করুন</h4>
+                            <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="text-xs text-slate-500 hover:text-slate-800 hidden">বাতিল করুন</button>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="entryType" value="income" class="peer sr-only" checked onchange="toggleAmountField()">
+                                <div class="text-center py-2 px-3 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
+                                    আয়
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="entryType" value="expense" class="peer sr-only" onchange="toggleAmountField()">
+                                <div class="text-center py-2 px-3 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition">
+                                    ব্যয়
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="entryType" value="note" class="peer sr-only" onchange="toggleAmountField()">
+                                <div class="text-center py-2 px-3 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">
+                                    নোট / ইভেন্ট
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2" id="desc-container">
+                                <input type="text" id="entry-desc" required placeholder="বিবরণ লিখুন (যেমন: বেতন, বাজার খরচ, মিটিং...)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div id="amount-container">
+                                <input type="number" id="entry-amount" min="0" step="any" required placeholder="টাকার পরিমাণ (৳)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus" id="form-submit-icon"></i>
+                            <span id="form-submit-text">সংরক্ষণ করুন</span>
+                        </button>
+                    </form>
+
+                    <!-- Existing Entries List -->
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center justify-between">
+                            <span>আজকের তালিকা</span>
+                            <span class="text-xs font-normal text-slate-500" id="entries-count">০টি এন্ট্রি</span>
+                        </h4>
+                        <div id="day-entries-list" class="space-y-2">
+                            <!-- Entries populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report / Print Modal -->
+    <div id="report-modal" class="fixed inset-0 z-50 hidden no-print">
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeReportModal()"></div>
+        <div class="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900" id="report-modal-title">রিপোর্ট</h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="printReport()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-print"></i> প্রিন্ট / PDF
+                        </button>
+                        <button onclick="closeReportModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 transition">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6 overflow-y-auto flex-1" id="report-modal-content">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Printable Area (Only visible during print) -->
+    <div id="print-area" class="print-only p-8 max-w-4xl mx-auto"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Bengali Numerals Converter
+        const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        function toBn(num) {
+            if (num === null || num === undefined) return '';
+            return num.toString().replace(/\d/g, d => bnDigits[d]);
+        }
+
+        function formatCurrency(amount) {
+            const num = Number(amount) || 0;
+            const isNeg = num < 0;
+            const absFormatted = Math.abs(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            return (isNeg ? '- ' : '') + '৳ ' + toBn(absFormatted);
+        }
+
+        // Constants for 2027
+        const YEAR = 2027;
+        const MONTHS_BN = [
+            'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+            'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+        ];
+        const DAYS_BN = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+
+        // Major Bangladeshi Public Holidays & Important Dates for 2027
+        // Note: Islamic/lunar holidays are estimated based on standard calendars.
+        const HOLIDAYS_2027 = {
+            '2027-02-21': 'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস',
+            '2027-03-10': 'পবিত্র ঈদুল ফিতর (সম্ভাব্য)',
+            '2027-03-11': 'পবিত্র ঈদুল ফিতর (সম্ভাব্য)',
+            '2027-03-26': 'স্বাধীনতা ও জাতীয় দিবস',
+            '2027-04-14': 'বাংলা নববর্ষ (পহেলা বৈশাখ)',
+            '2027-05-01': 'মে দিবস (আন্তর্জাতিক শ্রমিক দিবস)',
+            '2027-05-16': 'পবিত্র ঈদুল আযহা (সম্ভাব্য)',
+            '2027-05-17': 'পবিত্র ঈদুল আযহা (সম্ভাব্য)',
+            '2027-05-20': 'বুদ্ধ পূর্ণিমা (সম্ভাব্য)',
+            '2027-06-15': 'পবিত্র আশুরা (সম্ভাব্য)',
+            '2027-08-15': 'ঈদে মিলাদুন্নবী (সম্ভাব্য)',
+            '2027-08-25': 'জন্মাষ্টমী (সম্ভাব্য)',
+            '2027-10-10': 'দুর্গাপূজা (বিজয়া দশমী)',
+            '2027-12-16': 'বিজয় দিবস',
+            '2027-12-25': 'বড়দিন (যিশু খ্রিস্টের জন্মদিন)'
+        };
+
+        // App State
+        let currentMonth = 0; // 0 = Jan, 11 = Dec
+        let selectedDateKey = null;
+        let appData = {}; // { 'YYYY-MM-DD': [ { id, type: 'income'|'expense'|'note', desc, amount } ] }
+
+        const STORAGE_KEY = 'calendar_2027_tracker_data';
+
+        // Initialize App
+        function initApp() {
+            loadData();
+            populateMonthSelector();
+            renderCalendar();
+            updateSummaries();
+        }
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appData = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Error loading data from localStorage:', e);
+                appData = {};
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('Error saving data to localStorage:', e);
+            }
+        }
+
+        function populateMonthSelector() {
+            const selector = document.getElementById('month-selector');
+            selector.innerHTML = '';
+            MONTHS_BN.forEach((m, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${m} ২০২৭`;
+                selector.appendChild(opt);
+            });
+            selector.value = currentMonth;
+        }
+
+        function getDateKey(year, month, day) {
+            const m = String(month + 1).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `${year}-${m}-${d}`;
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth < 0) currentMonth = 11;
+            if (currentMonth > 11) currentMonth = 0;
+            document.getElementById('month-selector').value = currentMonth;
+            renderCalendar();
+            updateSummaries();
+        }
+
+        function jumpToMonth(monthIdx) {
+            currentMonth = parseInt(monthIdx, 10);
+            renderCalendar();
+            updateSummaries();
+        }
+
+        // Render Calendar Grid
+        function renderCalendar() {
+            document.getElementById('current-month-display').textContent = `${MONTHS_BN[currentMonth]} ২০২৭`;
+            document.getElementById('summary-month-title').textContent = `${MONTHS_BN[currentMonth]} ২০২৭`;
+
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            // First day of month (0 = Sun, 1 = Mon, ..., 5 = Fri, 6 = Sat)
+            // Jan 1, 2027 is Friday (5)
+            const firstDay = new Date(YEAR, currentMonth, 1).getDay();
+            const daysInMonth = new Date(YEAR, currentMonth + 1, 0).getDate();
+
+            const monthHolidays = [];
+
+            // Empty cells before first day
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'empty-day bg-slate-50 min-h-[75px] sm:min-h-[100px]';
+                grid.appendChild(emptyCell);
+            }
+
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(YEAR, currentMonth, day);
+                const dayOfWeek = dateObj.getDay();
+                const isWeekend = (dayOfWeek === 5 || dayOfWeek === 6); // Friday or Saturday
+                const dateKey = getDateKey(YEAR, currentMonth, day);
+                const holidayName = HOLIDAYS_2027[dateKey];
+
+                if (holidayName) {
+                    monthHolidays.push({ day, name: holidayName });
+                }
+
+                const entries = appData[dateKey] || [];
+                const hasIncome = entries.some(e => e.type === 'income');
+                const hasExpense = entries.some(e => e.type === 'expense');
+                const hasNote = entries.some(e => e.type === 'note');
+
+                let dayIncome = 0, dayExpense = 0;
+                entries.forEach(e => {
+                    if (e.type === 'income') dayIncome += Number(e.amount) || 0;
+                    if (e.type === 'expense') dayExpense += Number(e.amount) || 0;
+                });
+
+                const cell = document.createElement('div');
+                cell.className = `calendar-day cursor-pointer p-1.5 sm:p-2.5 min-h-[75px] sm:min-h-[100px] flex flex-col justify-between relative ${
+                    holidayName ? 'bg-rose-50/60' : (isWeekend ? 'bg-slate-50/80' : 'bg-white')
+                }`;
+                cell.onclick = () => openDayModal(day);
+
+                // Top Row: Date number & Holiday icon
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-start justify-between';
+
+                const numSpan = document.createElement('span');
+                numSpan.className = `text-base sm:text-lg font-bold leading-none ${
+                    holidayName || isWeekend ? 'text-rose-600' : 'text-slate-800'
+                }`;
+                numSpan.textContent = toBn(day);
+                topRow.appendChild(numSpan);
+
+                if (holidayName) {
+                    const badge = document.createElement('span');
+                    badge.className = 'text-[10px] bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded font-medium hidden sm:inline-block truncate max-w-[90px]';
+                    badge.textContent = 'ছুটি';
+                    badge.title = holidayName;
+                    topRow.appendChild(badge);
+                }
+                cell.appendChild(topRow);
+
+                // Middle Row: Small preview of income/expense on larger screens
+                if (dayIncome > 0 || dayExpense > 0) {
+                    const preview = document.createElement('div');
+                    preview.className = 'hidden sm:flex flex-col text-[11px] font-medium my-1 leading-tight';
+                    if (dayIncome > 0) {
+                        const inc = document.createElement('span');
+                        inc.className = 'text-emerald-600 truncate';
+                        inc.textContent = `+৳${toBn(dayIncome)}`;
+                        preview.appendChild(inc);
+                    }
+                    if (dayExpense > 0) {
+                        const exp = document.createElement('span');
+                        exp.className = 'text-rose-600 truncate';
+                        exp.textContent = `-৳${toBn(dayExpense)}`;
+                        preview.appendChild(exp);
+                    }
+                    cell.appendChild(preview);
+                }
+
+                // Bottom Row: Dots indicator
+                const dotsRow = document.createElement('div');
+                dotsRow.className = 'flex items-center gap-1 mt-auto pt-1';
+                if (hasIncome) dotsRow.innerHTML += '<span class="w-2 h-2 rounded-full bg-emerald-500" title="আয় আছে"></span>';
+                if (hasExpense) dotsRow.innerHTML += '<span class="w-2 h-2 rounded-full bg-rose-500" title="ব্যয় আছে"></span>';
+                if (hasNote) dotsRow.innerHTML += '<span class="w-2 h-2 rounded-full bg-blue-500" title="নোট আছে"></span>';
+                cell.appendChild(dotsRow);
+
+                grid.appendChild(cell);
+            }
+
+            // Render Monthly Holidays Section
+            const holSection = document.getElementById('month-holidays-section');
+            const holList = document.getElementById('month-holidays-list');
+            holList.innerHTML = '';
+            if (monthHolidays.length > 0) {
+                holSection.classList.remove('hidden');
+                monthHolidays.forEach(h => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center gap-2 text-slate-700 bg-white px-3 py-2 rounded-lg border border-slate-200';
+                    li.innerHTML = `<span class="font-bold text-rose-600">${toBn(h.day)} ${MONTHS_BN[currentMonth]}:</span> <span>${h.name}</span>`;
+                    holList.appendChild(li);
+                });
+            } else {
+                holSection.classList.add('hidden');
+            }
+        }
+
+        // Update Monthly & Yearly Summaries
+        function updateSummaries() {
+            let mIncome = 0, mExpense = 0;
+            let yIncome = 0, yExpense = 0;
+
+            const currentMonthPrefix = `${YEAR}-${String(currentMonth + 1).padStart(2, '0')}`;
+
+            Object.keys(appData).forEach(dateKey => {
+                if (!dateKey.startsWith(YEAR + '-')) return;
+                const entries = appData[dateKey] || [];
+                entries.forEach(e => {
+                    const amt = Number(e.amount) || 0;
+                    if (e.type === 'income') {
+                        yIncome += amt;
+                        if (dateKey.startsWith(currentMonthPrefix)) mIncome += amt;
+                    } else if (e.type === 'expense') {
+                        yExpense += amt;
+                        if (dateKey.startsWith(currentMonthPrefix)) mExpense += amt;
+                    }
+                });
+            });
+
+            document.getElementById('monthly-income').textContent = formatCurrency(mIncome);
+            document.getElementById('monthly-expense').textContent = formatCurrency(mExpense);
+            document.getElementById('monthly-balance').textContent = formatCurrency(mIncome - mExpense);
+
+            document.getElementById('yearly-income').textContent = formatCurrency(yIncome);
+            document.getElementById('yearly-expense').textContent = formatCurrency(yExpense);
+            document.getElementById('yearly-balance').textContent = formatCurrency(yIncome - yExpense);
+        }
+
+        // Day Modal Functions
+        function openDayModal(day) {
+            selectedDateKey = getDateKey(YEAR, currentMonth, day);
+            const dateObj = new Date(YEAR, currentMonth, day);
+            const dayName = DAYS_BN[dateObj.getDay()];
+
+            document.getElementById('modal-date-title').textContent = `${toBn(day)} ${MONTHS_BN[currentMonth]} ২০২৭ (${dayName})`;
+            
+            const holidayBadge = document.getElementById('modal-holiday-badge');
+            if (HOLIDAYS_2027[selectedDateKey]) {
+                holidayBadge.textContent = `★ ${HOLIDAYS_2027[selectedDateKey]}`;
+                holidayBadge.classList.remove('hidden');
+            } else {
+                holidayBadge.classList.add('hidden');
+            }
+
+            resetForm();
+            renderDayEntries();
+            document.getElementById('day-modal').classList.remove('hidden');
+        }
+
+        function closeDayModal() {
+            document.getElementById('day-modal').classList.add('hidden');
+            selectedDateKey = null;
+        }
+
+        function toggleAmountField() {
+            const type = document.querySelector('input[name="entryType"]:checked').value;
+            const amountContainer = document.getElementById('amount-container');
+            const amountInput = document.getElementById('entry-amount');
+            const descContainer = document.getElementById('desc-container');
+
+            if (type === 'note') {
+                amountContainer.classList.add('hidden');
+                amountInput.removeAttribute('required');
+                descContainer.classList.remove('sm:col-span-2');
+                descContainer.classList.add('sm:col-span-3');
+            } else {
+                amountContainer.classList.remove('hidden');
+                amountInput.setAttribute('required', 'true');
+                descContainer.classList.remove('sm:col-span-3');
+                descContainer.classList.add('sm:col-span-2');
+            }
+        }
+
+        function handleEntrySubmit(e) {
+            e.preventDefault();
+            if (!selectedDateKey) return;
+
+            const id = document.getElementById('edit-entry-id').value;
+            const type = document.querySelector('input[name="entryType"]:checked').value;
+            const desc = document.getElementById('entry-desc').value.trim();
+            const amount = type === 'note' ? 0 : parseFloat(document.getElementById('entry-amount').value) || 0;
+
+            if (!desc) return;
+
+            if (!appData[selectedDateKey]) appData[selectedDateKey] = [];
+
+            if (id) {
+                // Edit existing
+                const idx = appData[selectedDateKey].findIndex(item => item.id === id);
+                if (idx !== -1) {
+                    appData[selectedDateKey][idx] = { id, type, desc, amount };
+                }
+            } else {
+                // Add new
+                appData[selectedDateKey].push({
+                    id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+                    type,
+                    desc,
+                    amount
+                });
+            }
+
+            saveData();
+            resetForm();
+            renderDayEntries();
+            renderCalendar();
+            updateSummaries();
+        }
+
+        function resetForm() {
+            document.getElementById('entry-form').reset();
+            document.getElementById('edit-entry-id').value = '';
+            document.getElementById('form-heading').textContent = 'নতুন এন্ট্রি যোগ করুন';
+            document.getElementById('form-submit-text').textContent = 'সংরক্ষণ করুন';
+            document.getElementById('form-submit-icon').className = 'fa-solid fa-plus';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            toggleAmountField();
+        }
+
+        function editEntry(id) {
+            const entries = appData[selectedDateKey] || [];
+            const item = entries.find(e => e.id === id);
+            if (!item) return;
+
+            document.getElementById('edit-entry-id').value = item.id;
+            document.querySelector(`input[name="entryType"][value="${item.type}"]`).checked = true;
+            document.getElementById('entry-desc').value = item.desc;
+            document.getElementById('entry-amount').value = item.type === 'note' ? '' : item.amount;
+
+            document.getElementById('form-heading').textContent = 'এন্ট্রি সম্পাদনা করুন';
+            document.getElementById('form-submit-text').textContent = 'আপডেট করুন';
+            document.getElementById('form-submit-icon').className = 'fa-solid fa-check';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            toggleAmountField();
+        }
+
+        function deleteEntry(id) {
+            if (!selectedDateKey || !appData[selectedDateKey]) return;
+            appData[selectedDateKey] = appData[selectedDateKey].filter(e => e.id !== id);
+            if (appData[selectedDateKey].length === 0) {
+                delete appData[selectedDateKey];
+            }
+            saveData();
+            renderDayEntries();
+            renderCalendar();
+            updateSummaries();
+        }
+
+        function renderDayEntries() {
+            const list = document.getElementById('day-entries-list');
+            const entries = appData[selectedDateKey] || [];
+
+            let dayIncome = 0, dayExpense = 0;
+            entries.forEach(e => {
+                if (e.type === 'income') dayIncome += Number(e.amount) || 0;
+                if (e.type === 'expense') dayExpense += Number(e.amount) || 0;
+            });
+
+            document.getElementById('day-total-income').textContent = formatCurrency(dayIncome);
+            document.getElementById('day-total-expense').textContent = formatCurrency(dayExpense);
+            document.getElementById('day-net-balance').textContent = formatCurrency(dayIncome - dayExpense);
+            document.getElementById('entries-count').textContent = `${toBn(entries.length)}টি এন্ট্রি`;
+
+            list.innerHTML = '';
+
+            if (entries.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-300 text-slate-400 text-sm">
+                        <i class="fa-regular fa-folder-open text-2xl mb-1 block"></i>
+                        এই দিনে কোনো হিসাব বা নোট যোগ করা হয়নি।
+                    </div>`;
+                return;
+            }
+
+            entries.forEach(item => {
+                const div = document.createElement('div');
+                let borderClass = 'border-l-4 border-l-blue-500';
+                let iconClass = 'fa-solid fa-note-sticky text-blue-600 bg-blue-50';
+                let amountHtml = '<span class="text-xs font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700">নোট</span>';
+
+                if (item.type === 'income') {
+                    borderClass = 'border-l-4 border-l-emerald-500';
+                    iconClass = 'fa-solid fa-arrow-trend-up text-emerald-600 bg-emerald-50';
+                    amountHtml = `<span class="font-bold text-emerald-700">+ ${formatCurrency(item.amount)}</span>`;
+                } else if (item.type === 'expense') {
+                    borderClass = 'border-l-4 border-l-rose-500';
+                    iconClass = 'fa-solid fa-arrow-trend-down text-rose-600 bg-rose-50';
+                    amountHtml = `<span class="font-bold text-rose-700">- ${formatCurrency(item.amount)}</span>`;
+                }
+
+                div.className = `flex items-center justify-between gap-3 p-3 bg-white rounded-xl border border-slate-200 shadow-sm ${borderClass}`;
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconClass.split(' ').slice(2).join(' ')}">
+                            <i class="${iconClass.split(' ').slice(0,2).join(' ')} text-sm"></i>
+                        </div>
+                        <p class="text-sm font-medium text-slate-800 break-words">${escapeHtml(item.desc)}</p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <div class="text-sm">${amountHtml}</div>
+                        <div class="flex items-center gap-1 border-l border-slate-200 pl-2">
+                            <button onclick="editEntry('${item.id}')" class="p-1.5 text-slate-400 hover:text-blue-600 rounded transition" title="সম্পাদনা">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="deleteEntry('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded transition" title="মুছে ফেলুন">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        // Report & Print Functions
+        function openReportModal(scope) {
+            const isMonthly = scope === 'monthly';
+            const title = isMonthly
+                ? `${MONTHS_BN[currentMonth]} ২০২৭ - মাসিক হিসাব রিপোর্ট`
+                : `সারা বছর ২০২৭ - বার্ষিক হিসাব রিপোর্ট`;
+            
+            document.getElementById('report-modal-title').textContent = title;
+
+            const prefix = isMonthly ? `${YEAR}-${String(currentMonth + 1).padStart(2, '0')}` : `${YEAR}-`;
+            const keys = Object.keys(appData).filter(k => k.startsWith(prefix)).sort();
+
+            let totalIncome = 0, totalExpense = 0;
+            let rowsHtml = '';
+
+            keys.forEach(dateKey => {
+                const [, m, d] = dateKey.split('-');
+                const dateLabel = `${toBn(parseInt(d))} ${MONTHS_BN[parseInt(m) - 1]} ২০২৭`;
+                const entries = appData[dateKey] || [];
+
+                entries.forEach(e => {
+                    const amt = Number(e.amount) || 0;
+                    if (e.type === 'income') totalIncome += amt;
+                    if (e.type === 'expense') totalExpense += amt;
+
+                    const typeLabel = e.type === 'income' ? 'আয়' : (e.type === 'expense' ? 'ব্যয়' : 'নোট');
+                    const colorClass = e.type === 'income' ? 'text-emerald-700' : (e.type === 'expense' ? 'text-rose-700' : 'text-blue-700');
+
+                    rowsHtml += `
+                        <tr class="border-b border-slate-100">
+                            <td class="py-2.5 px-3 text-sm text-slate-600 whitespace-nowrap">${dateLabel}</td>
+                            <td class="py-2.5 px-3 text-sm font-medium ${colorClass}">${typeLabel}</td>
+                            <td class="py-2.5 px-3 text-sm text-slate-800">${escapeHtml(e.desc)}</td>
+                            <td class="py-2.5 px-3 text-sm font-bold text-right whitespace-nowrap ${colorClass}">
+                                ${e.type === 'note' ? '-' : formatCurrency(amt)}
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+
+            if (!rowsHtml) {
+                rowsHtml = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-sm">এই সময়ে কোনো হিসাব বা নোট পাওয়া যায়নি।</td></tr>`;
+            }
+
+            const reportHtml = `
+                <div class="space-y-6">
+                    <div class="text-center border-b border-slate-200 pb-4">
+                        <h2 class="text-2xl font-bold text-slate-900">${title}</h2>
+                        <p class="text-sm text-slate-500 mt-1">তৈরির তারিখ: ${toBn(new Date().toLocaleDateString('bn-BD'))}</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 print-card">
+                            <p class="text-xs text-emerald-700 font-medium">মোট আয়</p>
+                            <p class="text-xl font-bold text-emerald-800 mt-1">${formatCurrency(totalIncome)}</p>
+                        </div>
+                        <div class="bg-rose-50 p-4 rounded-xl border border-rose-100 print-card">
+                            <p class="text-xs text-rose-700 font-medium">মোট ব্যয়</p>
+                            <p class="text-xl font-bold text-rose-800 mt-1">${formatCurrency(totalExpense)}</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 print-card">
+                            <p class="text-xs text-blue-700 font-medium">নিট ব্যালেন্স</p>
+                            <p class="text-xl font-bold text-blue-800 mt-1">${formatCurrency(totalIncome - totalExpense)}</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                                <tr>
+                                    <th class="py-3 px-3">তারিখ</th>
+                                    <th class="py-3 px-3">ধরণ</th>
+                                    <th class="py-3 px-3">বিবরণ</th>
+                                    <th class="py-3 px-3 text-right">পরিমাণ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('report-modal-content').innerHTML = reportHtml;
+            document.getElementById('print-area').innerHTML = reportHtml;
+            document.getElementById('report-modal').classList.remove('hidden');
+        }
+
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.add('hidden');
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // Start on load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
